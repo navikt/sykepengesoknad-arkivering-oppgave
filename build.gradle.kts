@@ -22,7 +22,7 @@ repositories {
 }
 
 val syfoKafkaVersion = "2021.07.20-09.39-6be2c52c"
-val sykepengesoknadKafkaVersion = "2026.10.29-06.32-9ce6afeb"
+val sykepengesoknadKafkaVersion = "2026.11.27-12.34-49eaeeb9"
 val mockitoKotlinVersion = "2.2.0"
 val logstashLogbackEncoderVersion = "9.0"
 val tokenSupportVersion = "6.0.12"
