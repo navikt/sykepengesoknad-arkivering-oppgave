@@ -10,5 +10,6 @@ enum class Arbeidssituasjon(
     ARBEIDSLEDIG("arbeidsledig"),
     FISKER("fisker"),
     JORDBRUKER("jordbruker"),
+    VERNEPLIKTIG("vernepliktig"),
     ANNET("annet"),
 }
