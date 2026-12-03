@@ -148,6 +148,7 @@ private fun ArbeidssituasjonDTO.mapArbeidssituasjon(): Arbeidssituasjon =
         ArbeidssituasjonDTO.FRILANSER -> Arbeidssituasjon.FRILANSER
         ArbeidssituasjonDTO.ARBEIDSTAKER -> Arbeidssituasjon.ARBEIDSTAKER
         ArbeidssituasjonDTO.ARBEIDSLEDIG -> Arbeidssituasjon.ARBEIDSLEDIG
+        ArbeidssituasjonDTO.VERNEPLIKTIG -> Arbeidssituasjon.VERNEPLIKTIG
         ArbeidssituasjonDTO.ANNET -> Arbeidssituasjon.ANNET
         ArbeidssituasjonDTO.FISKER -> Arbeidssituasjon.FISKER
         ArbeidssituasjonDTO.JORDBRUKER -> Arbeidssituasjon.JORDBRUKER

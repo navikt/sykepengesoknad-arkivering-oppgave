@@ -53,6 +53,70 @@ class IntegrasjonsTest : FellesTestOppsett() {
     }
 
     @Test
+    fun `En vernepliktigsøknad får riktig oppgavebeskrivelse og arbeidssituasjon i PDF`() {
+        val soknadId = UUID.randomUUID()
+        val soknad =
+            lagSoknad(soknadId).copy(
+                type = SoknadstypeDTO.ANNET_ARBEIDSFORHOLD,
+                arbeidssituasjon = ArbeidssituasjonDTO.VERNEPLIKTIG,
+            )
+
+        SykepengesoknadMockDispatcher.enque(soknad)
+
+        leggSoknadPaaKafka(soknad)
+        oppgaveOpprettelse.behandleOppgaver(Instant.now().plus(249, ChronoUnit.HOURS))
+
+        val oppgaveRequest = oppgaveMockWebserver.takeRequest(2, TimeUnit.SECONDS)!!
+        assertThat(oppgaveRequest.requestLine).isEqualTo("POST /api/v1/oppgaver HTTP/1.1")
+        val oppgaveRequestBody = objectMapper.readValue<OppgaveRequest>(oppgaveRequest.bodyAsString())
+        assertThat(oppgaveRequestBody.behandlingstema).isEqualTo("ab0061")
+        assertThat(oppgaveRequestBody.beskrivelse).isEqualTo(
+            """
+            Søknad om sykepenger for vernepliktig for perioden 04.05.2019 til 08.05.2019
+
+            Har systemet gode integrasjonstester?
+            Ja
+            """.trimIndent(),
+        )
+
+        val pdfRequest = pdfMockWebserver.takeRequest(10, TimeUnit.SECONDS)!!
+        val pdfRequestBody = objectMapper.readValue<JsonNode>(pdfRequest.bodyAsString())
+        pdfRequestBody.get("arbeidssituasjonTekst").stringValue() shouldBe "vernepliktig"
+    }
+
+    @Test
+    fun `En søknad med arbeidssituasjon ANNET får riktig oppgavebeskrivelse og arbeidssituasjon i PDF`() {
+        val soknadId = UUID.randomUUID()
+        val soknad =
+            lagSoknad(soknadId).copy(
+                type = SoknadstypeDTO.ANNET_ARBEIDSFORHOLD,
+                arbeidssituasjon = ArbeidssituasjonDTO.ANNET,
+            )
+
+        SykepengesoknadMockDispatcher.enque(soknad)
+
+        leggSoknadPaaKafka(soknad)
+        oppgaveOpprettelse.behandleOppgaver(Instant.now().plus(249, ChronoUnit.HOURS))
+
+        val oppgaveRequest = oppgaveMockWebserver.takeRequest(2, TimeUnit.SECONDS)!!
+        assertThat(oppgaveRequest.requestLine).isEqualTo("POST /api/v1/oppgaver HTTP/1.1")
+        val oppgaveRequestBody = objectMapper.readValue<OppgaveRequest>(oppgaveRequest.bodyAsString())
+        assertThat(oppgaveRequestBody.behandlingstema).isEqualTo("ab0061")
+        assertThat(oppgaveRequestBody.beskrivelse).isEqualTo(
+            """
+            Søknad om sykepenger for uavklart arbeidssituasjon for perioden 04.05.2019 til 08.05.2019
+
+            Har systemet gode integrasjonstester?
+            Ja
+            """.trimIndent(),
+        )
+
+        val pdfRequest = pdfMockWebserver.takeRequest(10, TimeUnit.SECONDS)!!
+        val pdfRequestBody = objectMapper.readValue<JsonNode>(pdfRequest.bodyAsString())
+        pdfRequestBody.get("arbeidssituasjonTekst").stringValue() shouldBe "annet"
+    }
+
+    @Test
     fun `En fiskersøknad med fiskerblad i oppgavebeskrivelsen`() {
         val soknadId = UUID.randomUUID()
         val soknad =

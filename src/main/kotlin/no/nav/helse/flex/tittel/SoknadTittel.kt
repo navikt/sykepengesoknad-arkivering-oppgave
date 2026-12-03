@@ -33,6 +33,7 @@ private fun Soknad.presentabelArbeidssituasjon(): String? =
             }
             fiskeTekst
         }
+        Arbeidssituasjon.ANNET -> "uavklart arbeidssituasjon"
 
         null -> throw RuntimeException(
             "Arbeidssituasjon er null, dette skal ikke kunne skje på nye data. " +
@@ -57,7 +58,7 @@ fun Soknad.skapTittel(): String =
         Soknadstype.FRISKMELDT_TIL_ARBEIDSFORMIDLING -> "Søknad om sykepenger ved friskmelding til arbeidsformidling ${periodeTekst()}"
         Soknadstype.ARBEIDSLEDIG -> "Søknad om sykepenger for arbeidsledig ${periodeTekst()}"
         Soknadstype.BEHANDLINGSDAGER -> "Søknad om enkeltstående behandlingsdager for ${presentabelArbeidssituasjon()} ${periodeTekst()}"
-        Soknadstype.ANNET_ARBEIDSFORHOLD -> "Søknad om sykepenger med uavklart arbeidssituasjon fra ${periodeTekst()}"
+        Soknadstype.ANNET_ARBEIDSFORHOLD -> "Søknad om sykepenger for ${presentabelArbeidssituasjon()} ${periodeTekst()}"
         Soknadstype.REISETILSKUDD -> "Søknad om reisetilskudd ${periodeTekst()}"
         Soknadstype.GRADERT_REISETILSKUDD -> "Søknad om sykepenger med reisetilskudd ${periodeTekst()}"
         Soknadstype.FISKERE -> "Søknad om sykepenger for ${presentabelArbeidssituasjon()} ${periodeTekst()}"
