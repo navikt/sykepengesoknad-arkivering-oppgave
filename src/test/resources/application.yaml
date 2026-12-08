@@ -10,6 +10,7 @@ SYKEPENGESOKNAD_BACKEND_URL: "http://sykepengesoknad-backend"
 SYKEPENGESOKNAD_KVITTERINGER_URL: "http://sykepengesoknad-kvitteringer"
 OPPGAVE_URL: "http://oppgave.oppgaver.url"
 PDFGEN_URL: "http://pdf"
+PDFGENRS_URL: "http://pdfrs"
 DOKARKIV_URL: "http://dokarkiv"
 
 pdl.api.url: "http://pdl-api.pdl"
