@@ -3,6 +3,7 @@ package no.nav.helse.flex.arkivering
 import io.micrometer.core.instrument.MeterRegistry
 import no.nav.helse.flex.client.DokArkivClient
 import no.nav.helse.flex.client.PDFClient
+import no.nav.helse.flex.client.PDFRSClient
 import no.nav.helse.flex.domain.*
 import no.nav.helse.flex.domain.dto.PDFTemplate
 import no.nav.helse.flex.domain.dto.Soknadstype
@@ -16,6 +17,7 @@ class Arkivaren(
     val pdfClient: PDFClient,
     val dokArkivClient: DokArkivClient,
     val registry: MeterRegistry,
+    val pdfrsClient: PDFRSClient,
 ) {
     val log = logger()
 
@@ -69,7 +71,7 @@ class Arkivaren(
         return response.logiskVedleggId
     }
 
-    fun opprettJournalpost(soknad: Soknad): String {
+    fun opprettJournalpost(soknad: Soknad): Pair<String, String> {
         val pdf =
             measureTimeMillisWithResult {
                 pdfClient.getPDF(
@@ -78,26 +80,47 @@ class Arkivaren(
                 )
             }
 
+        val pdfrs =
+            measureTimeMillisWithResult {
+                pdfrsClient.getPDF(
+                    soknad = soknad.sorterViktigeSporsmalFørst(),
+                )
+            }
+
         val request: JournalpostRequest =
             skapJournalpostRequest(pdf = pdf.result, soknad = soknad)
+
+        val requestRS: JournalpostRequest =
+            skapJournalpostRequest(pdf = pdfrs.result, soknad = soknad)
 
         val journalpostResponse =
             measureTimeMillisWithResult {
                 dokArkivClient.opprettJournalpost(request, soknad.soknadsId!!)
             }
 
+        val journalpostResponseRS =
+            measureTimeMillisWithResult {
+                dokArkivClient.opprettJournalpost(requestRS, soknad.soknadsId!!)
+            }
+
         if (!journalpostResponse.result.journalpostferdigstilt) {
             log.warn("Journalpost ${journalpostResponse.result.journalpostId} for søknad ${soknad.soknadsId} ble ikke ferdigstilt")
         }
 
+        if (!journalpostResponseRS.result.journalpostferdigstilt) {
+            log.warn("Journalpost ${journalpostResponseRS.result.journalpostId} for søknad ${soknad.soknadsId} ble ikke ferdigstilt (RS)")
+        }
+
         log.info("Arkiverte søknad ${soknad.soknadsId}. PDF tid: ${pdf.millis}. Dokarkiv tid: ${journalpostResponse.millis}.")
+        log.info("Arkiverte søknad (RS) ${soknad.soknadsId}. PDF tid: ${pdfrs.millis}. Dokarkiv tid: ${journalpostResponseRS.millis}.")
 
         val erBehandlingsDagSoknad = soknad.soknadstype == Soknadstype.BEHANDLINGSDAGER
 
         if (erBehandlingsDagSoknad) {
             leggTilLogiskVedleggForBehandlingsDager(soknad, journalpostResponse)
+            leggTilLogiskVedleggForBehandlingsDager(soknad, journalpostResponseRS)
         }
-        return journalpostResponse.result.journalpostId
+        return Pair(journalpostResponse.result.journalpostId, journalpostResponseRS.result.journalpostId)
     }
 
     private fun hentPDFTemplateEtterSoknadstype(soknadstype: Soknadstype): PDFTemplate =

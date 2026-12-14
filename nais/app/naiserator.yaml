@@ -75,6 +75,7 @@ spec:
     outbound:
       rules:
         - application: flex-sykepengesoknad-pdfgen
+        - application: flex-sykepengesoknad-pdfgenrs
         - application: sykepengesoknad-kvitteringer
         - application: sykepengesoknad-backend
         - application: medlemskap-sykepenger-listener

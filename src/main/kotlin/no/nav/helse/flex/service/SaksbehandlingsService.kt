@@ -48,12 +48,13 @@ class SaksbehandlingsService(
 
         val soknad = opprettSoknad(sykepengesoknad, fnr)
         if (eksisterendeInnsending?.journalpostId.isNullOrBlank()) {
-            val jouralpostId =
+            val (jouralpostId, journalpostIdRS) =
                 opprettJournalpost(
                     innsendingId!!,
                     soknad,
                 )
             log.info("Journalført søknad: ${sykepengesoknad.id} med journalpostId: $jouralpostId.")
+            log.info("Journalført søknad: ${sykepengesoknad.id} med journalpostId: $journalpostIdRS.")
         }
         medlemskapVurdering.oppdaterInngåendeMedlemskapVurdering(sykepengesoknad)
 
@@ -112,10 +113,11 @@ class SaksbehandlingsService(
     fun opprettJournalpost(
         innsendingId: String,
         soknad: Soknad,
-    ): String {
-        val journalpostId = arkivaren.opprettJournalpost(soknad = soknad)
+    ): Pair<String, String> {
+        val (journalpostId, journalpostIdRS) = arkivaren.opprettJournalpost(soknad = soknad)
         innsendingRepository.updateJournalpostId(id = innsendingId, journalpostId = journalpostId)
-        return journalpostId
+        innsendingRepository.updateJournalpostId(id = innsendingId, journalpostId = journalpostIdRS)
+        return Pair(journalpostId, journalpostIdRS)
     }
 
     fun finnEksisterendeInnsending(sykepengesoknadId: String) = innsendingRepository.findBySykepengesoknadId(sykepengesoknadId)
