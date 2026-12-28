@@ -167,9 +167,15 @@ class SaksbehandlingsService(
                     null
                 }
             }
+
             // Returnerer NEI so, endelig vurdring hvis inngående vurdering er NEI, siden vi da ikke spør om
             // endelig vurdering, men NEI skal behandles som en medlemskapsoppgave.
-            "NEI" -> "NEI"
-            else -> null
+            "NEI" -> {
+                "NEI"
+            }
+
+            else -> {
+                null
+            }
         }
 }

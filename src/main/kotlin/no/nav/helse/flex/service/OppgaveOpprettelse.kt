@@ -118,7 +118,9 @@ class OppgaveOpprettelse(
     private fun tilOpprettetStatus(oppgaveStatus: OppgaveStatus): OppgaveStatus =
         when (oppgaveStatus) {
             OppgaveStatus.Opprett -> OppgaveStatus.Opprettet
+
             OppgaveStatus.OpprettSpeilRelatert -> OppgaveStatus.OpprettetSpeilRelatert
+
             // OppgaveStatus.Utsett  + timeout < now()
             else -> OppgaveStatus.OpprettetTimeout
         }
