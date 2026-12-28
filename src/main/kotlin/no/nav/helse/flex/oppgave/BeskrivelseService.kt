@@ -56,13 +56,26 @@ private fun Soknad.beskrivKvitteringer(): String =
 
 private fun Merknad.beskrivMerknad(): String =
     when (type) {
-        "UGYLDIG_TILBAKEDATERING" -> "OBS! Sykmeldingen er avslått grunnet ugyldig tilbakedatering"
-        "TILBAKEDATERING_KREVER_FLERE_OPPLYSNINGER" -> "OBS! Tilbakedatert sykmelding er til vurdering"
-        "TILBAKEDATERT_PAPIRSYKMELDING" -> "OBS! Sykmeldingen sendt til NAY for manuell kontroll grunnet tilbakedatering"
-        "DELVIS_GODKJENT" -> "OBS! Tilbakedatert sykmelding er delvis godkjent"
-        "UNDER_BEHANDLING" ->
+        "UGYLDIG_TILBAKEDATERING" -> {
+            "OBS! Sykmeldingen er avslått grunnet ugyldig tilbakedatering"
+        }
+
+        "TILBAKEDATERING_KREVER_FLERE_OPPLYSNINGER" -> {
+            "OBS! Tilbakedatert sykmelding er til vurdering"
+        }
+
+        "TILBAKEDATERT_PAPIRSYKMELDING" -> {
+            "OBS! Sykmeldingen sendt til NAY for manuell kontroll grunnet tilbakedatering"
+        }
+
+        "DELVIS_GODKJENT" -> {
+            "OBS! Tilbakedatert sykmelding er delvis godkjent"
+        }
+
+        "UNDER_BEHANDLING" -> {
             "OBS! Sykmeldingen er tilbakedatert. Tilbakedateringen var ikke behandlet når søknaden " +
                 "ble sendt. Sjekk gosys for resultat på tilbakedatering"
+        }
 
         else -> {
             log.warn("Ukjent merknadstype $type")
@@ -140,7 +153,7 @@ private fun Soknad.beskrivFaktiskGradFrilansere(): String {
 
 private fun Soknad.beskrivMedlemskapVurdering(): String =
     when (medlemskapVurdering) {
-        "UAVKLART" ->
+        "UAVKLART" -> {
             """
             
             Om bruker er medlem i folketrygden eller ikke, kunne ikke avklares automatisk.
@@ -151,8 +164,9 @@ private fun Soknad.beskrivMedlemskapVurdering(): String =
             https://navno.sharepoint.com/sites/fag-og-ytelser-eos-lovvalg-medlemskap/SitePages/Hvordan-vurderer-jeg-lovvalg-og-medlemskap.aspx
             
             """.trimIndent()
+        }
 
-        "NEI" ->
+        "NEI" -> {
             """
 
             Om bruker er medlem i folketrygden eller ikke er automatisk avklart.
@@ -164,8 +178,11 @@ private fun Soknad.beskrivMedlemskapVurdering(): String =
             Hvis Ja: Bruker er ikke medlem. Hvis Nei: Kontakt bruker/arbeidsgiver for å avklare brukers situasjon.
 
             """.trimIndent()
+        }
 
-        else -> ""
+        else -> {
+            ""
+        }
     }
 
 private fun Soknad.beskrivInntektsopplysninger(): String {
@@ -267,26 +284,71 @@ private fun Sporsmal.undersporsmalIgnorerRadioIGruppeTimerProsent(): List<Sporsm
 
 private fun Sporsmal.formatterSporsmalOgSvar(): List<String> =
     when (svartype) {
-        CHECKBOX, CHECKBOX_GRUPPE, RADIO, RADIO_GRUPPE, RADIO_GRUPPE_TIMER_PROSENT, INFO_BEHANDLINGSDAGER ->
+        CHECKBOX, CHECKBOX_GRUPPE, RADIO, RADIO_GRUPPE, RADIO_GRUPPE_TIMER_PROSENT, INFO_BEHANDLINGSDAGER -> {
             listOfNotNull(
                 sporsmalstekst,
             )
+        }
 
-        IKKE_RELEVANT -> emptyList()
-        JA_NEI -> listOfNotNull(sporsmalstekst, if ("JA" == forsteSvarverdi()) "Ja" else "Nei")
-        DATO -> listOfNotNull(sporsmalstekst, formatterDato(forsteSvarverdi()))
-        PERIODE -> listOfNotNull(sporsmalstekst, formatterPeriode(forsteSvarverdi()))
-        PERIODER -> listOfNotNull(sporsmalstekst) + svarverdier().map { formatterPeriode(it) }
-        LAND, COMBOBOX_MULTI -> listOfNotNull(sporsmalstekst) + svarverdier().map { formatterLand(it) }
-        TALL -> listOfNotNull(sporsmalstekst, forsteSvarverdi() + " " + undertekst.orEmpty())
-        KILOMETER -> listOfNotNull(sporsmalstekst, forsteSvarverdi() + " km")
-        BELOP -> listOfNotNull(sporsmalstekst, forsteSvarverdi().formatterBelop() + " kr")
-        TIMER -> listOfNotNull(sporsmalstekst, forsteSvarverdi() + " timer")
-        PROSENT -> listOfNotNull(sporsmalstekst, forsteSvarverdi() + " prosent")
-        FRITEKST, COMBOBOX_SINGLE -> listOfNotNull(sporsmalstekst, forsteSvarverdi())
-        RADIO_GRUPPE_UKEKALENDER -> listOfNotNull(formatterBehandlingsdato(forsteSvarverdi()))
-        DATOER -> listOfNotNull(sporsmalstekst) + svarverdier().map { formatterDato(it) }
-        else -> emptyList()
+        IKKE_RELEVANT -> {
+            emptyList()
+        }
+
+        JA_NEI -> {
+            listOfNotNull(sporsmalstekst, if ("JA" == forsteSvarverdi()) "Ja" else "Nei")
+        }
+
+        DATO -> {
+            listOfNotNull(sporsmalstekst, formatterDato(forsteSvarverdi()))
+        }
+
+        PERIODE -> {
+            listOfNotNull(sporsmalstekst, formatterPeriode(forsteSvarverdi()))
+        }
+
+        PERIODER -> {
+            listOfNotNull(sporsmalstekst) + svarverdier().map { formatterPeriode(it) }
+        }
+
+        LAND, COMBOBOX_MULTI -> {
+            listOfNotNull(sporsmalstekst) + svarverdier().map { formatterLand(it) }
+        }
+
+        TALL -> {
+            listOfNotNull(sporsmalstekst, forsteSvarverdi() + " " + undertekst.orEmpty())
+        }
+
+        KILOMETER -> {
+            listOfNotNull(sporsmalstekst, forsteSvarverdi() + " km")
+        }
+
+        BELOP -> {
+            listOfNotNull(sporsmalstekst, forsteSvarverdi().formatterBelop() + " kr")
+        }
+
+        TIMER -> {
+            listOfNotNull(sporsmalstekst, forsteSvarverdi() + " timer")
+        }
+
+        PROSENT -> {
+            listOfNotNull(sporsmalstekst, forsteSvarverdi() + " prosent")
+        }
+
+        FRITEKST, COMBOBOX_SINGLE -> {
+            listOfNotNull(sporsmalstekst, forsteSvarverdi())
+        }
+
+        RADIO_GRUPPE_UKEKALENDER -> {
+            listOfNotNull(formatterBehandlingsdato(forsteSvarverdi()))
+        }
+
+        DATOER -> {
+            listOfNotNull(sporsmalstekst) + svarverdier().map { formatterDato(it) }
+        }
+
+        else -> {
+            emptyList()
+        }
     }
 
 private fun Sporsmal.svarverdier(): List<String> = svar?.mapNotNull { it.verdi } ?: emptyList()

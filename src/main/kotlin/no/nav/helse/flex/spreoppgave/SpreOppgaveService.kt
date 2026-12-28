@@ -63,17 +63,20 @@ class SpreOppgaverService(
 
     private fun beregnTimeoutMinutter(soknad: Sykepengesoknad): Long =
         when {
-            !soknad.erSoknadSpeilKjennerTil() ->
+            !soknad.erSoknadSpeilKjennerTil() -> {
                 // Bruker timeout på 1 minutt på søknader Bømlo kjenner sånn at det opprettes oppgave så fort som mulig.
                 1
+            }
 
-            soknad.soknadstype == SELVSTENDIGE_OG_FRILANSERE ->
+            soknad.soknadstype == SELVSTENDIGE_OG_FRILANSERE -> {
                 // 24 timer for selvstendig næringsdrivende inntil Bømlo gjør vanlig vurdering av alle søknader.
                 ettDogn * 60
+            }
 
-            else ->
+            else -> {
                 // 7 dager timeout på søknader Bømlo kjenner til da vi skal få Opprett, Utsett eller IkkeOpprett fra de.
                 enUke * 60
+            }
         }
 
     private fun Sykepengesoknad.erSoknadSpeilKjennerTil(): Boolean =

@@ -474,7 +474,7 @@ class MedlemskapVurderingTest : FellesTestOppsett() {
         """.trimIndent()
 
     val oppgaveMedlemskapNeiTekst =
-        """ 
+        """
         Om bruker er medlem i folketrygden eller ikke er automatisk avklart.
         Medlemskap status: NEI
 

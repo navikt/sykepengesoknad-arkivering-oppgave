@@ -22,7 +22,10 @@ private fun Soknad.skapTittelForNaringsdrivendeFrilanser(): String {
 
 private fun Soknad.presentabelArbeidssituasjon(): String? =
     when (this.arbeidssituasjon) {
-        Arbeidssituasjon.NAERINGSDRIVENDE -> "næringsdrivende"
+        Arbeidssituasjon.NAERINGSDRIVENDE -> {
+            "næringsdrivende"
+        }
+
         Arbeidssituasjon.FISKER -> {
             var fiskeTekst = "fisker"
             if (fiskerBlad != null) {
@@ -33,14 +36,21 @@ private fun Soknad.presentabelArbeidssituasjon(): String? =
             }
             fiskeTekst
         }
-        Arbeidssituasjon.ANNET -> "uavklart arbeidssituasjon"
 
-        null -> throw RuntimeException(
-            "Arbeidssituasjon er null, dette skal ikke kunne skje på nye data. " +
-                "Det er 2 gamle næringsdrivende søknader som mangler arbeidssituasjon",
-        )
+        Arbeidssituasjon.ANNET -> {
+            "uavklart arbeidssituasjon"
+        }
 
-        else -> this.arbeidssituasjon.toString().lowercase()
+        null -> {
+            throw RuntimeException(
+                "Arbeidssituasjon er null, dette skal ikke kunne skje på nye data. " +
+                    "Det er 2 gamle næringsdrivende søknader som mangler arbeidssituasjon",
+            )
+        }
+
+        else -> {
+            this.arbeidssituasjon.toString().lowercase()
+        }
     }
 
 fun lottOgHyreTekst(fiskerLottOgHyre: FiskerLottOgHyre): String =
